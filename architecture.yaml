@@ -19,7 +19,7 @@ flows:
     to: gateway
     protocol: https
     endpoints: ["/api/orders", "/api/orders/{id}"]
-    auth: true
+    auth: false
     rate_limit: true
     audit_log: true
 
