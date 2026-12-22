@@ -1,0 +1,29 @@
+name: security-gate
+on: [pull_request, push]
+
+jobs:
+  security-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer l'outil de sécurité (dépôt A)
+        run: pip install git+https://github.com/AchrefR/secure-by-design-harness.git
+
+      - uses: open-policy-agent/setup-opa@v2
+
+      - name: Compiler les politiques depuis l'architecture de B
+        run: python -m harness compile architecture.yaml --openapi openapi.yaml --out generated/
+
+      - name: OPA juge
+        run: opa eval --fail-defined -f pretty -d generated/policies.rego -i generated/model.json "data.harness.deny[_]"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: generated-policies
+          path: generated/
